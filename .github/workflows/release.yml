@@ -94,7 +94,7 @@ jobs:
               tags="$(gh release list -R "${officalmelon/OpenWheels}" --exclude-drafts --limit 30 --json tagName -q '.[].tagName')"
             fi
             for tag in ${tags}; do
-              if gh release download "${tag}" -R "OfficalMelon/OpenWheels" -p OpenWheels-windows.zip -D dl --clobber; then
+              if gh release download "${tag}" -R "${OfficalMelon/OpenWheels}" -p OpenWheels-windows.zip -D dl --clobber; then
                 echo "game data from release ${tag}"
                 mv dl/OpenWheels-windows.zip dl/package.zip
                 break
