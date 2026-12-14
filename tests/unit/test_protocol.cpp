@@ -123,6 +123,18 @@ TEST(list_entities_in_names) {
     CHECK_EQ(v[0].name, std::string("a & b <3 \xC3\xA9"));
 }
 
+TEST(list_scans_single_quoted_and_whitespace_lv_tags) {
+    std::vector<OnlineLevelInfo> v;
+    std::string err;
+    const std::string body =
+        "<lvs pg='2' pp='500'><lv\tid='7' ui='42' ln='Tabbed' rg='3.5' vs='10' ps='20' pc='1'/></lvs>";
+    CHECK(parse(body, v, &err));
+    CHECK_EQ(v.size(), (size_t)1);
+    CHECK_EQ(v[0].id, 7);
+    CHECK_EQ(v[0].authorId, 42);
+    CHECK_EQ(v[0].name, std::string("Tabbed"));
+}
+
 TEST(empty_reply_is_an_empty_list) {
     std::vector<OnlineLevelInfo> v;
     CHECK(parse("", v));
