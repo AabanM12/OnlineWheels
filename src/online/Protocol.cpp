@@ -186,7 +186,11 @@ bool scanLevels(const std::string& body, std::vector<OnlineLevelInfo>& levels, i
         if (page) *page = std::max(1, std::atoi(attrValue(head, "pg").c_str()));
         if (perPage) *perPage = std::atoi(attrValue(head, "pp").c_str());
     }
-    for (size_t at = body.find("<lv ", lvs); at != std::string::npos; at = body.find("<lv ", at + 4)) {
+    for (size_t at = body.find("<lv", lvs); at != std::string::npos; at = body.find("<lv", at + 3)) {
+        if (at + 3 < body.size()) {
+            const unsigned char next = (unsigned char)body[at + 3];
+            if (next != ' ' && next != '\t' && next != '\r' && next != '\n' && next != '/' && next != '>') continue;
+        }
         const size_t end = body.find('>', at);
         if (end == std::string::npos) break;
         const std::string tag = body.substr(at, end - at);

@@ -187,14 +187,8 @@ bool parseCombined(const std::string& body, ReplayInfo& replay, OnlineLevelInfo&
 
 bool splitCombinedRecord(const std::string& body, std::string& replayBytes, std::string& levelRecord,
                          std::string* error) {
-    // RecordLoader.loadComplete: "<html>" / "failure" in the first 8 bytes are errors.
-    const std::string head = body.substr(0, 8);
-    if (head.find("<html>") != std::string::npos) {
-        if (error) *error = "server returned an error page";
-        return false;
-    }
-    if (head.find("failure") != std::string::npos) {
-        if (error) *error = "server: " + body.substr(0, 80);
+    // ReplayLoader shares the server-error format with level and account downloads.
+    if (HWApi::isServerError(body, error)) {
         return false;
     }
     if (body.size() < 4) {

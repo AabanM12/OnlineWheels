@@ -10,6 +10,7 @@
 #include "cocos2d.h"
 #include "network/HttpClient.h"
 #include "online/Protocol.h"
+#include "tinyxml2/tinyxml2.h"
 
 USING_NS_CC;
 
@@ -461,9 +462,17 @@ RequestId HWApi::downloadLevel(const OnlineLevelInfo& level, bool countPlay, Lev
     const std::string cached = cacheDir() + std::to_string(level.id) + ".xml";
     if (FileUtils::getInstance()->isFileExist(cached)) {
         const std::string xml = FileUtils::getInstance()->getStringFromFile(cached);
-        Director::getInstance()->getScheduler()->performFunctionInCocosThread(
-            [deliver, xml]() { deliver(!xml.empty(), "cache unreadable", xml); });
-        return id;
+        tinyxml2::XMLDocument doc;
+        const bool valid = doc.Parse(xml.c_str(), xml.size()) == tinyxml2::XML_SUCCESS &&
+                           doc.RootElement() && std::strcmp(doc.RootElement()->Name(), "levelXML") == 0;
+        if (valid) {
+            Director::getInstance()->getScheduler()->performFunctionInCocosThread(
+                [deliver, xml]() { deliver(true, std::string(), xml); });
+            return id;
+        }
+        // A cache entry from an interrupted write or an older protocol may contain text or a partial
+        // download. Do not return it forever: remove it and fetch the encrypted record again.
+        FileUtils::getInstance()->removeFile(cached);
     }
     const int authorId = level.authorId;
     auto handle = [deliver, authorId, cached](bool ok, const std::string& err, const std::string& data) {

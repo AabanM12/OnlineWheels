@@ -25,6 +25,13 @@ std::string trim(const std::string& s) {
     return s.substr(a, b - a + 1);
 }
 
+std::string lowerAscii(const std::string& s) {
+    std::string out = s;
+    for (char& c : out)
+        if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+    return out;
+}
+
 std::vector<OnlineLevelInfo> levelsUnder(tinyxml2::XMLElement* parent) {
     std::vector<OnlineLevelInfo> out;
     if (!parent) return out;
@@ -71,17 +78,17 @@ Reply TjfServices::parseReply(const HWApi::RawResponse& r, const std::string& wh
         return reply;
     }
     const std::string body = trim(r.body);
-    const std::string head8 = body.substr(0, 8);
-    if (head8.find("<html") != std::string::npos || head8.find("<!DOC") != std::string::npos) {
+    std::string detail;
+    if (HWApi::isServerError(r.body, &detail)) {
         reply.reason = "system_error";
-        std::string detail;
-        reply.message = HWApi::isServerError(r.body, &detail) ? detail : std::string("There was an unexpected system error.");
+        reply.message = detail.empty() ? std::string("There was an unexpected system error.") : detail;
         return reply;
     }
     const size_t colon = body.find(':');
     const std::string head = body.substr(0, colon);
     const std::string arg = colon == std::string::npos ? std::string() : trim(body.substr(colon + 1));
-    if (head == "success") {
+    const std::string lowerHead = lowerAscii(head);
+    if (lowerHead == "success" || lowerHead == "ok" || lowerHead == "true") {
         reply.ok = true;
         reply.value = arg;
         return reply;

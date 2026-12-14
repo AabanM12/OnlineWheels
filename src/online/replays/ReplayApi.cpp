@@ -113,9 +113,19 @@ RequestId ReplayApi::download(const ReplayInfo& replay, const OnlineLevelInfo& l
     };
     if (FileUtils::getInstance()->isFileExist(path)) {
         const std::string body = readFile(path);
-        Director::getInstance()->getScheduler()->performFunctionInCocosThread(
-            [handle, body]() { handle(false, body, body.empty() ? "cache unreadable" : std::string()); });
-        return 0;
+        ReplayInput input;
+        std::string replayBytes, record, xml, error;
+        const bool valid = !body.empty() &&
+                           splitCombinedRecord(body, replayBytes, record, &error) &&
+                           HWApi::decryptRecord(record, authorId, xml, &error);
+        if (valid) {
+            input = ReplayInput::fromBytes(replayBytes);
+            Director::getInstance()->getScheduler()->performFunctionInCocosThread(
+                [done, input, xml]() { done(true, std::string(), input, xml); });
+            return 0;
+        }
+        // A partial or old replay cache must not poison every retry.
+        FileUtils::getInstance()->removeFile(path);
     }
     return HWApi::getInstance()->request(
         "replay.hw",
