@@ -91,10 +91,10 @@ jobs:
             # already exist as a release without one).
             tags="${DATA_RELEASE}"
             if [ -z "${tags}" ]; then
-              tags="$(gh release list -R "${GITHUB_REPOSITORY}" --exclude-drafts --limit 30 --json tagName -q '.[].tagName')"
+              tags="$(gh release list -R "OfficalMelon/OpenWheels" --exclude-drafts --limit 30 --json tagName -q '.[].tagName')"
             fi
             for tag in ${tags}; do
-              if gh release download "${tag}" -R "${GITHUB_REPOSITORY}" -p OpenWheels-windows.zip -D dl --clobber; then
+              if gh release download "${tag}" -R "OfficalMelon/OpenWheels" -p OpenWheels-windows.zip -D dl --clobber; then
                 echo "game data from release ${tag}"
                 mv dl/OpenWheels-windows.zip dl/package.zip
                 break
